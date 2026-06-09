@@ -3,35 +3,68 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#4caf50">
+    <meta name="theme-color" content="#5b7cfa">
     <title>Fortschrittsanzeige</title>
-    <link rel="stylesheet" href="./style.css">
-    <link rel="manifest" href="./manifest.json">
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
 </head>
 <body>
-    <div class="container">
-        <h1>Fortschrittsanzeige</h1>
+    <main class="app-shell">
+        <section class="hero-card">
+            <p class="eyebrow">Meine Übersicht</p>
+            <h1>Fortschrittsanzeige</h1>
+            <p class="subtitle">Speichere Ziele, Aufgaben oder Lernstände und behalte deinen Fortschritt im Blick.</p>
+        </section>
 
-        <!-- Eingabefelder untereinander -->
-        <input type="text" id="topicInput" placeholder="Thema">
-        <input type="number" id="currentInput" placeholder="Aktuell" min="0">
-        <input type="number" id="totalInput" placeholder="Gesamt" min="1">
-        <button id="addBtn">Hinzufügen</button>
+        <section class="card input-card" aria-label="Fortschritt hinzufügen">
+            <label for="topicInput">Thema</label>
+            <input type="text" id="topicInput" placeholder="z. B. Seminararbeit, Buch, Projekt">
 
-        <!-- Export-Button über der Liste -->
-        <button id="exportBtn">Exportieren (CSV)</button>
+            <div class="number-grid">
+                <div>
+                    <label for="currentInput">Aktuell</label>
+                    <input type="number" id="currentInput" placeholder="Aktuell" min="0">
+                </div>
+                <div>
+                    <label for="totalInput">Gesamt</label>
+                    <input type="number" id="totalInput" placeholder="Gesamt" min="1">
+                </div>
+            </div>
 
-        <!-- Überschrift über der Liste -->
-        <h2>Liste</h2>
-        <ul id="progressList"></ul>
-    </div>
+            <button id="addBtn" class="primary-btn">Hinzufügen / Aktualisieren</button>
+        </section>
 
-    <script src="./app.js"></script>
+        <section class="card tools-card" aria-label="Daten und Filter">
+            <div class="tool-row">
+                <button id="exportBtn" class="secondary-btn">CSV exportieren</button>
+                <button id="backupExportBtn" class="secondary-btn">Backup exportieren</button>
+            </div>
+
+            <div class="import-box">
+                <label for="backupImportInput" class="file-label">Backup importieren</label>
+                <input type="file" id="backupImportInput" accept="application/json,.json">
+            </div>
+
+            <label class="checkbox-row">
+                <input type="checkbox" id="hideCompleteToggle">
+                <span>100%-Einträge ausblenden</span>
+            </label>
+        </section>
+
+        <section class="list-section">
+            <div class="list-header">
+                <h2>Liste</h2>
+                <span id="listCount" class="count-badge">0 Einträge</span>
+            </div>
+            <ul id="progressList"></ul>
+            <p id="emptyState" class="empty-state">Noch keine Einträge vorhanden.</p>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
     <script>
     if ("serviceWorker" in navigator) {
-        window.addEventListener("load", () => {
-            navigator.serviceWorker.register("./service-worker.js");
-        });
+        navigator.serviceWorker.register("./service-worker.js");
     }
     </script>
 </body>
