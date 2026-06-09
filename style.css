@@ -323,3 +323,62 @@ ul {
         text-overflow: ellipsis;
     }
 }
+
+/* Fix v4: Dropdowns über Karten anzeigen + Desktopfläche besser nutzen */
+.app-shell {
+    width: min(920px, calc(100% - 32px));
+}
+
+.hero-card,
+.card,
+.list-section {
+    position: relative;
+    overflow: visible;
+}
+
+.hero-card {
+    z-index: 50;
+}
+
+.input-card {
+    z-index: 5;
+}
+
+.list-section {
+    z-index: 10;
+}
+
+.list-header {
+    position: relative;
+    z-index: 60;
+}
+
+.side-menu,
+.filter-menu {
+    z-index: 100;
+}
+
+.dropdown-panel {
+    z-index: 9999;
+}
+
+@media (min-width: 760px) {
+    .hero-card {
+        padding: 34px;
+    }
+
+    .input-card {
+        padding: 24px;
+    }
+
+    .list-section {
+        padding: 24px;
+    }
+}
+
+@media (max-width: 520px) {
+    .app-shell {
+        width: min(100% - 20px, 920px);
+        margin: 14px auto;
+    }
+}
