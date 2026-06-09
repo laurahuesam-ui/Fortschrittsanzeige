@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#4caf50">
+    <title>Fortschrittsanzeige</title>
+    <link rel="stylesheet" href="./style.css">
+    <link rel="manifest" href="./manifest.json">
+</head>
+<body>
+    <div class="container">
+        <h1>Fortschrittsanzeige</h1>
+
+        <!-- Eingabefelder untereinander -->
+        <input type="text" id="topicInput" placeholder="Thema">
+        <input type="number" id="currentInput" placeholder="Aktuell" min="0">
+        <input type="number" id="totalInput" placeholder="Gesamt" min="1">
+        <button id="addBtn">Hinzufügen</button>
+
+        <!-- Export-Button über der Liste -->
+        <button id="exportBtn">Exportieren (CSV)</button>
+
+        <!-- Überschrift über der Liste -->
+        <h2>Liste</h2>
+        <ul id="progressList"></ul>
+    </div>
+
+    <script src="./app.js"></script>
+    <script>
+    if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+            navigator.serviceWorker.register("./service-worker.js");
+        });
+    }
+    </script>
+</body>
+</html>
