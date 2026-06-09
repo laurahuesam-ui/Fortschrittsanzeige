@@ -1,4 +1,4 @@
-const cacheName = "progress-app-v2";
+const cacheName = "progress-app-v3";
 const assetsToCache = [
   "./",
   "./index.html",

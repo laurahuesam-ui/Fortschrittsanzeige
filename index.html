@@ -11,9 +11,20 @@
 <body>
     <main class="app-shell">
         <section class="hero-card">
-            <p class="eyebrow">Meine Übersicht</p>
-            <h1>Fortschrittsanzeige</h1>
-            <p class="subtitle">Speichere Ziele, Aufgaben oder Lernstände und behalte deinen Fortschritt im Blick.</p>
+            <div>
+                <p class="eyebrow">Meine Übersicht</p>
+                <h1>Fortschrittsanzeige</h1>
+                <p class="subtitle">Speichere Ziele, Aufgaben oder Lernstände und behalte deinen Fortschritt im Blick.</p>
+            </div>
+
+            <div class="side-menu" aria-label="Backup-Menü">
+                <button id="backupMenuBtn" class="icon-btn" aria-expanded="false" aria-controls="backupMenu">☰</button>
+                <div id="backupMenu" class="dropdown-panel hidden">
+                    <button id="backupExportBtn" class="dropdown-action">Backup exportieren</button>
+                    <label for="backupImportInput" class="dropdown-action file-action">Backup importieren</label>
+                    <input type="file" id="backupImportInput" accept="application/json,.json" hidden>
+                </div>
+            </div>
         </section>
 
         <section class="card input-card" aria-label="Fortschritt hinzufügen">
@@ -34,28 +45,23 @@
             <button id="addBtn" class="primary-btn">Hinzufügen / Aktualisieren</button>
         </section>
 
-        <section class="card tools-card" aria-label="Daten und Filter">
-            <div class="tool-row">
-                <button id="exportBtn" class="secondary-btn">CSV exportieren</button>
-                <button id="backupExportBtn" class="secondary-btn">Backup exportieren</button>
-            </div>
-
-            <div class="import-box">
-                <label for="backupImportInput" class="file-label">Backup importieren</label>
-                <input type="file" id="backupImportInput" accept="application/json,.json">
-            </div>
-
-            <label class="checkbox-row">
-                <input type="checkbox" id="hideCompleteToggle">
-                <span>100%-Einträge ausblenden</span>
-            </label>
-        </section>
-
         <section class="list-section">
             <div class="list-header">
-                <h2>Liste</h2>
-                <span id="listCount" class="count-badge">0 Einträge</span>
+                <div>
+                    <h2>Liste</h2>
+                    <span id="listCount" class="count-badge">0 Einträge</span>
+                </div>
+
+                <div class="filter-menu" aria-label="Sortierung und Filter">
+                    <button id="filterMenuBtn" class="small-filter-btn" aria-expanded="false" aria-controls="filterMenu">Filter ▾</button>
+                    <div id="filterMenu" class="dropdown-panel filter-panel hidden">
+                        <button class="filter-option active" data-sort="newest">Neuestes zuerst</button>
+                        <button class="filter-option" data-sort="hideComplete">100% ausblenden</button>
+                        <button class="filter-option" data-sort="lowest">% wenig zuerst</button>
+                    </div>
+                </div>
             </div>
+
             <ul id="progressList"></ul>
             <p id="emptyState" class="empty-state">Noch keine Einträge vorhanden.</p>
         </section>

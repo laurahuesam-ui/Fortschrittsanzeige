@@ -3,18 +3,22 @@ const currentInput = document.getElementById("currentInput");
 const totalInput = document.getElementById("totalInput");
 const addBtn = document.getElementById("addBtn");
 const progressList = document.getElementById("progressList");
-const exportBtn = document.getElementById("exportBtn");
+const backupMenuBtn = document.getElementById("backupMenuBtn");
+const backupMenu = document.getElementById("backupMenu");
 const backupExportBtn = document.getElementById("backupExportBtn");
 const backupImportInput = document.getElementById("backupImportInput");
-const hideCompleteToggle = document.getElementById("hideCompleteToggle");
+const filterMenuBtn = document.getElementById("filterMenuBtn");
+const filterMenu = document.getElementById("filterMenu");
+const filterOptions = document.querySelectorAll(".filter-option");
 const listCount = document.getElementById("listCount");
 const emptyState = document.getElementById("emptyState");
 
 const STORAGE_KEY = "progressData";
-const FILTER_KEY = "progressHideComplete";
+const SORT_KEY = "progressSortMode";
 
 let progressData = loadProgressData();
-hideCompleteToggle.checked = localStorage.getItem(FILTER_KEY) === "true";
+let sortMode = localStorage.getItem(SORT_KEY) || "newest";
+setActiveFilterButton();
 
 function loadProgressData() {
     try {
@@ -37,10 +41,15 @@ function calculatePercent(item) {
 function updateList() {
     progressList.innerHTML = "";
 
-    const hideComplete = hideCompleteToggle.checked;
-    const visibleItems = [...progressData]
-        .reverse()
-        .filter(item => !hideComplete || calculatePercent(item) < 100);
+    let visibleItems = [...progressData];
+
+    if (sortMode === "hideComplete") {
+        visibleItems = visibleItems.filter(item => calculatePercent(item) < 100).reverse();
+    } else if (sortMode === "lowest") {
+        visibleItems.sort((a, b) => calculatePercent(a) - calculatePercent(b));
+    } else {
+        visibleItems.reverse();
+    }
 
     visibleItems.forEach((item) => {
         const li = document.createElement("li");
@@ -127,28 +136,39 @@ addBtn.addEventListener("click", () => {
     });
 });
 
-exportBtn.addEventListener("click", () => {
-    const header = "Thema,Aktuell,Gesamt,Prozent\n";
-    const rows = progressData.map(item => {
-        const percent = calculatePercent(item).toFixed(1);
-        return [item.topic, item.current, item.total, percent]
-            .map(value => `"${String(value).replaceAll('"', '""')}"`)
-            .join(",");
-    });
+backupMenuBtn.addEventListener("click", event => {
+    event.stopPropagation();
+    toggleDropdown(backupMenu, backupMenuBtn);
+    closeDropdown(filterMenu, filterMenuBtn);
+});
 
-    downloadFile(header + rows.join("\n"), "fortschritt.csv", "text/csv;charset=utf-8");
+filterMenuBtn.addEventListener("click", event => {
+    event.stopPropagation();
+    toggleDropdown(filterMenu, filterMenuBtn);
+    closeDropdown(backupMenu, backupMenuBtn);
+});
+
+filterOptions.forEach(button => {
+    button.addEventListener("click", () => {
+        sortMode = button.dataset.sort;
+        localStorage.setItem(SORT_KEY, sortMode);
+        setActiveFilterButton();
+        closeDropdown(filterMenu, filterMenuBtn);
+        updateList();
+    });
 });
 
 backupExportBtn.addEventListener("click", () => {
     const backup = {
         app: "fortschrittsanzeige",
-        version: 2,
+        version: 3,
         exportedAt: new Date().toISOString(),
         progressData
     };
 
     const date = new Date().toISOString().slice(0, 10);
     downloadFile(JSON.stringify(backup, null, 2), `fortschrittsanzeige-backup-${date}.json`, "application/json");
+    closeDropdown(backupMenu, backupMenuBtn);
 });
 
 backupImportInput.addEventListener("change", event => {
@@ -188,15 +208,45 @@ backupImportInput.addEventListener("change", event => {
             alert("Backup konnte nicht importiert werden. Bitte prüfe die Datei.");
         } finally {
             backupImportInput.value = "";
+            closeDropdown(backupMenu, backupMenuBtn);
         }
     };
     reader.readAsText(file);
 });
 
-hideCompleteToggle.addEventListener("change", () => {
-    localStorage.setItem(FILTER_KEY, String(hideCompleteToggle.checked));
-    updateList();
+document.addEventListener("click", () => {
+    closeDropdown(backupMenu, backupMenuBtn);
+    closeDropdown(filterMenu, filterMenuBtn);
 });
+
+[backupMenu, filterMenu].forEach(menu => {
+    menu.addEventListener("click", event => event.stopPropagation());
+});
+
+function toggleDropdown(menu, button) {
+    const isHidden = menu.classList.contains("hidden");
+    menu.classList.toggle("hidden", !isHidden);
+    button.setAttribute("aria-expanded", String(isHidden));
+}
+
+function closeDropdown(menu, button) {
+    menu.classList.add("hidden");
+    button.setAttribute("aria-expanded", "false");
+}
+
+function setActiveFilterButton() {
+    filterOptions.forEach(button => {
+        button.classList.toggle("active", button.dataset.sort === sortMode);
+    });
+
+    const label = sortMode === "hideComplete"
+        ? "100% ausblenden"
+        : sortMode === "lowest"
+            ? "% wenig zuerst"
+            : "Neuestes zuerst";
+
+    filterMenuBtn.textContent = `${label} ▾`;
+}
 
 function mergeProgressData(existingData, importedData) {
     const merged = [...existingData];
